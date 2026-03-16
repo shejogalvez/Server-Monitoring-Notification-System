@@ -1,6 +1,7 @@
 ﻿
 using System.Runtime.InteropServices;
 using server.diagnostics;
+using Server.Queue;
 
 if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
 {
@@ -9,11 +10,16 @@ if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
 
 var builder = WebApplication.CreateBuilder(args);
 
+var producer = new Producer() 
+{
+    ServerIdentifier = builder.Configuration.GetValue<string>("ServerStatisticsConfig:ServerIdentifier") ?? ""
+};
+
 ServerMonitor monitor = new()
 {
     SamplingIntervalSeconds = builder.Configuration.GetValue<int>("ServerStatisticsConfig:SamplingIntervalSeconds")
 };
-await monitor.StartMonitoringAsync(stats =>
+await monitor.StartMonitoringAsync(async stats =>
 {
-    Console.WriteLine($"[{stats.Timestamp}] CPU: {stats.CpuUsage:F2}% | Memory: {stats.MemoryUsage:F2} MB | Available Memory: {stats.AvailableMemory:F2} MB");
+    await producer.SendStatistics(stats);
 });
