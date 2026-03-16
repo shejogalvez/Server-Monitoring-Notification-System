@@ -1,11 +1,13 @@
 using System.Diagnostics;
+using System.Runtime.Versioning;
 
 namespace server.diagnostics;
 
-public class ServerMonitor
+public class ServerMonitor : IServerMonitor
 {
     public int SamplingIntervalSeconds { get; set; } = 5;
 
+    [SupportedOSPlatform("windows")]
     public async Task StartMonitoringAsync(Action<ServerStatistics> onSample)
     {
         var process = Process.GetCurrentProcess();

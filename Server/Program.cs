@@ -1,5 +1,11 @@
 ﻿
+using System.Runtime.InteropServices;
 using server.diagnostics;
+
+if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+{
+    throw new Exception("Unsupported OS");
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
