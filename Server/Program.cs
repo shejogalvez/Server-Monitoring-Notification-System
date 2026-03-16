@@ -2,16 +2,10 @@
 using server.diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
-var app = builder.Build();
 
-app.MapGet("/", () => "Hello World!");
-
-app.Run();
-
-var cancellationToken = new CancellationToken();
 ServerMonitor monitor = new()
 {
-    SamplingIntervalSeconds = 3
+    SamplingIntervalSeconds = builder.Configuration.GetValue<int>("ServerStatisticsConfig:SamplingIntervalSeconds")
 };
 await monitor.StartMonitoringAsync(stats =>
 {
