@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace Server.Queue;
 
-public class Producer
+public class Producer : IQueueProducer
 {
     public required string ServerIdentifier { get; set; }
 

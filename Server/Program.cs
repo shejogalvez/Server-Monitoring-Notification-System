@@ -10,7 +10,7 @@ if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
 
 var builder = WebApplication.CreateBuilder(args);
 
-var producer = new Producer() 
+IQueueProducer producer = new Producer() 
 {
     ServerIdentifier = builder.Configuration.GetValue<string>("ServerStatisticsConfig:ServerIdentifier") ?? ""
 };
