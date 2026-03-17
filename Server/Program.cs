@@ -3,23 +3,23 @@ using System.Runtime.InteropServices;
 using server.diagnostics;
 using Server.Queue;
 
-if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-{
-    throw new Exception("Unsupported OS");
-}
-
+// for the time being this is only used to read the appsettings file
 var builder = WebApplication.CreateBuilder(args);
 
-IQueueProducer producer = new Producer() 
+IServerMonitor monitor;
+if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
 {
-    ServerIdentifier = builder.Configuration.GetValue<string>("ServerStatisticsConfig:ServerIdentifier") ?? ""
-};
+    monitor = new WindowsServerMonitor(builder.Configuration);
+}
+else
+{
+    monitor = new ServerMonitor(builder.Configuration);
+}
 
-ServerMonitor monitor = new()
-{
-    SamplingIntervalSeconds = builder.Configuration.GetValue<int>("ServerStatisticsConfig:SamplingIntervalSeconds")
-};
+IQueueProducer producer = new Producer(builder.Configuration);
+
 await monitor.StartMonitoringAsync(async stats =>
 {
+    Console.WriteLine($"[{stats.Timestamp}] CPU: {stats.CpuUsage:F2}% | Memory: {stats.MemoryUsage:F2} MB | Available Memory: {stats.AvailableMemory:F2} MB");
     await producer.SendStatistics(stats);
 });
