@@ -26,12 +26,6 @@ public class WindowsServerMonitor(IConfiguration configuration) : IServerMonitor
 
             // Memory usage
             double memoryUsedMB = usedMemory.NextValue() / 1024.0 / 1024.0;
-            double memoryUsedMB2 = process.PrivateMemorySize64 / 1024.0 / 1024.0;
-
-            Console.WriteLine($"""
-            PerfCounter: {memoryUsedMB}
-            process: {memoryUsedMB2}
-            """);
 
             // Create a PerformanceCounter for available memory
             double availableMB = availableMemory.NextValue();
