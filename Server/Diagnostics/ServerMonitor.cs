@@ -1,13 +1,11 @@
 using System.Diagnostics;
-using System.Runtime.Versioning;
 
 namespace server.diagnostics;
 
-public class ServerMonitor : IServerMonitor
+public class ServerMonitor(IConfiguration configuration) : IServerMonitor
 {
-    public int SamplingIntervalSeconds { get; set; } = 5;
+    public int SamplingIntervalSeconds { get; set; } = configuration.GetValue<int>("ServerStatisticsConfig:SamplingIntervalSeconds");
 
-    [SupportedOSPlatform("windows")]
     public async Task StartMonitoringAsync(Action<ServerStatistics> onSample)
     {
         var process = Process.GetCurrentProcess();
@@ -35,11 +33,11 @@ public class ServerMonitor : IServerMonitor
             prevTime = currentTime;
 
             // Memory usage
-            double memoryUsedMB = process.WorkingSet64 / 1024.0 / 1024.0;
+            double memoryUsedMB = process.PrivateMemorySize64 / 1024.0 / 1024.0;
 
-            // Create a PerformanceCounter for available memory
-            PerformanceCounter availableMemory = new("Memory", "Available MBytes");
-            float availableMB = availableMemory.NextValue();
+            // get some value from GCMemoryInfo, it's definetly wrong
+            var gc = GC.GetGCMemoryInfo();
+            double availableMB = gc.TotalAvailableMemoryBytes / 1024.0 / 1024.0 - memoryUsedMB;
 
             var stats = new ServerStatistics
             {
