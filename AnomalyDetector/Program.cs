@@ -1,23 +1,13 @@
-using System.Text;
 using AnomalyDetector.Queue;
+using AnomalyDetector.Signal;
+using AnomalyDetector.Db.Repository;
+using AnomalyDetector;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton<IReceiver, Receiver>();
+builder.Services.AddSingleton<IRepositoryFactory, RepositoryFactory>();
+builder.Services.AddHostedService<AnomalyDetectorWorker>();
+
 var app = builder.Build();
 
-var receiver = new Receiver()
-{
-    OnMessageReceivedAction = (ea) =>
-    {
-        var body = ea.Body.ToArray();
-        var message = Encoding.UTF8.GetString(body);
-        var routingKey = ea.RoutingKey;
-
-        Console.WriteLine($" [x] Received {routingKey}:{message}");
-    }
-};
-
-Console.WriteLine("listening for messages...");
-await receiver.Listen();
-
-Console.WriteLine(" Press [enter] to exit.");
-Console.ReadLine();
+app.Run();
