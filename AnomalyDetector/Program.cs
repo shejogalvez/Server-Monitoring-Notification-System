@@ -5,6 +5,7 @@ using AnomalyDetector;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<IReceiver, Receiver>();
+builder.Services.AddSingleton<DetectorService>();
 builder.Services.AddSingleton<IRepositoryFactory, RepositoryFactory>();
 builder.Services.AddHostedService<AnomalyDetectorWorker>();
 
