@@ -7,13 +7,13 @@ using System.Text.Json;
 namespace AnomalyDetector.Queue;
 
 // Recieves messages from RabbitMQ and executes a configurable action
-public class Receiver
+public class Receiver : IReceiver
 {
-    
+
     private IConnection Connection { get; init; } = Factory.CreateConnectionAsync().GetAwaiter().GetResult();
     private IChannel Channel { get; set; }
-    private static readonly ConnectionFactory Factory = new () { HostName = "localhost" };
-    public Action<BasicDeliverEventArgs>? OnMessageReceivedAction { get; set; }
+    private static readonly ConnectionFactory Factory = new() { HostName = "localhost" };
+    public Action<MessageReceivedEventArgs>? OnMessageReceivedAction { get; set; }
     const string exchangeName = "ServerStatistics";
     const string queueName = "Statistics";
     public Receiver()
@@ -25,19 +25,21 @@ public class Receiver
     }
 
 
-    public async Task Listen()
+    public async Task Listen(CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(OnMessageReceivedAction);
-        await Channel.QueueBindAsync(queue: queueName, exchange: exchangeName, routingKey: "ServerStatistics.*");
+        await Channel.QueueBindAsync(queue: queueName, exchange: exchangeName, routingKey: "ServerStatistics.*", cancellationToken: token);
 
         var consumer = new AsyncEventingBasicConsumer(Channel);
         consumer.ReceivedAsync += (model, ea) =>
         {
-            OnMessageReceivedAction(ea);
+            var message = Encoding.UTF8.GetString(ea.Body.ToArray());
+            var eventArgs = new MessageReceivedEventArgs(message, ea.RoutingKey);
+            OnMessageReceivedAction(eventArgs);
             return Task.CompletedTask;
         };
 
-        await Channel.BasicConsumeAsync("Statistics", autoAck: true, consumer: consumer);
+        await Channel.BasicConsumeAsync("Statistics", autoAck: true, consumer: consumer, cancellationToken: token);
     }
 
     public void Dispose()
