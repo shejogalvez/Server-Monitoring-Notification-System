@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace server.diagnostics;
+namespace Server.Diagnostics;
 
 public class ServerMonitor(IConfiguration configuration) : IServerMonitor
 {

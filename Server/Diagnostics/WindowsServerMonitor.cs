@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.Versioning;
-namespace server.diagnostics;
+namespace Server.Diagnostics;
 
 [SupportedOSPlatform("windows")]
 public class WindowsServerMonitor(IConfiguration configuration) : IServerMonitor

@@ -1,4 +1,4 @@
-using server.diagnostics;
+using Server.Diagnostics;
 
 namespace Server.Queue;
 

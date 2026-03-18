@@ -1,5 +1,5 @@
 using RabbitMQ.Client;
-using server.diagnostics;
+using Server.Diagnostics;
 using System.Text;
 using System.Text.Json;
 

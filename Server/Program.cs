@@ -1,6 +1,6 @@
 ﻿
 using System.Runtime.InteropServices;
-using server.diagnostics;
+using Server.Diagnostics;
 using Server.Queue;
 
 // for the time being this is only used to read the appsettings file

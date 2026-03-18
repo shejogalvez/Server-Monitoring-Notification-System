@@ -1,4 +1,4 @@
-namespace server.diagnostics;
+namespace Server.Diagnostics;
 
 public interface IServerMonitor
 {
