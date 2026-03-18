@@ -1,4 +1,4 @@
-namespace server.diagnostics;
+namespace Server.Diagnostics;
 
 // Define a class for server statistics
 public record class ServerStatistics

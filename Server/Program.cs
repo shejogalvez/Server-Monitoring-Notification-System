@@ -1,25 +1,23 @@
 ﻿
 using System.Runtime.InteropServices;
-using server.diagnostics;
+using Server;
+using Server.Diagnostics;
 using Server.Queue;
 
 // for the time being this is only used to read the appsettings file
 var builder = WebApplication.CreateBuilder(args);
 
-IServerMonitor monitor;
 if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
 {
-    monitor = new WindowsServerMonitor(builder.Configuration);
+    builder.Services.AddSingleton<IServerMonitor, WindowsServerMonitor>();
 }
 else
 {
-    monitor = new ServerMonitor(builder.Configuration);
+    builder.Services.AddSingleton<IServerMonitor, ServerMonitor>();
 }
+builder.Services.AddSingleton<IQueueProducer, Producer>();
+builder.Services.AddHostedService<ServerMonitorWorker>();
 
-IQueueProducer producer = new Producer(builder.Configuration);
+var app = builder.Build();
 
-await monitor.StartMonitoringAsync(async stats =>
-{
-    Console.WriteLine($"[{stats.Timestamp}] CPU: {stats.CpuUsage:F2}% | Memory: {stats.MemoryUsage:F2} MB | Available Memory: {stats.AvailableMemory:F2} MB");
-    await producer.SendStatistics(stats);
-});
+app.Run();

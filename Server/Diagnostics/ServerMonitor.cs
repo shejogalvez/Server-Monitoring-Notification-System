@@ -1,12 +1,12 @@
 using System.Diagnostics;
 
-namespace server.diagnostics;
+namespace Server.Diagnostics;
 
 public class ServerMonitor(IConfiguration configuration) : IServerMonitor
 {
     public int SamplingIntervalSeconds { get; set; } = configuration.GetValue<int>("ServerStatisticsConfig:SamplingIntervalSeconds");
 
-    public async Task StartMonitoringAsync(Action<ServerStatistics> onSample)
+    public async Task StartMonitoringAsync(Action<ServerStatistics> onSample, CancellationToken token)
     {
         var process = Process.GetCurrentProcess();
         var processorCount = Environment.ProcessorCount;
@@ -16,7 +16,9 @@ public class ServerMonitor(IConfiguration configuration) : IServerMonitor
 
         while (true)
         {
-            await Task.Delay(TimeSpan.FromSeconds(SamplingIntervalSeconds));
+            await Task.Delay(TimeSpan.FromSeconds(SamplingIntervalSeconds), token);
+
+            if (token.IsCancellationRequested) return;
 
             process.Refresh();
 
