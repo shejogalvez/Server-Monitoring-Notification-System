@@ -12,14 +12,14 @@ public class WindowsServerMonitor(IConfiguration configuration) : IServerMonitor
     private readonly PerformanceCounter usedMemory = new ("Process", "Private Bytes", processName);
     private readonly PerformanceCounter availableMemory = new ("Memory", "Available MBytes");
 
-    public async Task StartMonitoringAsync(Action<ServerStatistics> onSample)
+    public async Task StartMonitoringAsync(Action<ServerStatistics> onSample, CancellationToken token)
     {
-        var process = Process.GetCurrentProcess();
 
         while (true)
         {
-            await Task.Delay(TimeSpan.FromSeconds(SamplingIntervalSeconds));
-            process.Refresh();
+            await Task.Delay(TimeSpan.FromSeconds(SamplingIntervalSeconds), token);
+            
+            if (token.IsCancellationRequested) return;
 
             // CPU usage
             double cpuPercent = cpuCounter.NextValue();
