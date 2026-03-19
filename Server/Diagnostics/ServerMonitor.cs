@@ -29,7 +29,7 @@ public class ServerMonitor(IConfiguration configuration) : IServerMonitor
             double elapsedTime = (currentTime - prevTime) / (double)Stopwatch.Frequency;
             double cpuUsedMs = (currentCpuTime - prevCpuTime).TotalMilliseconds;
 
-            double cpuPercent = cpuUsedMs / (elapsedTime * 1000 * processorCount) * 100;
+            double cpuPercent = cpuUsedMs / (elapsedTime * 1000 * processorCount);
 
             prevCpuTime = currentCpuTime;
             prevTime = currentTime;

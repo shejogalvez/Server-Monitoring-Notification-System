@@ -14,7 +14,7 @@ public class WindowsServerMonitor(IConfiguration configuration) : IServerMonitor
 
     public async Task StartMonitoringAsync(Action<ServerStatistics> onSample, CancellationToken token)
     {
-
+        cpuCounter.NextValue();
         while (true)
         {
             await Task.Delay(TimeSpan.FromSeconds(SamplingIntervalSeconds), token);
@@ -22,7 +22,7 @@ public class WindowsServerMonitor(IConfiguration configuration) : IServerMonitor
             if (token.IsCancellationRequested) return;
 
             // CPU usage
-            double cpuPercent = cpuCounter.NextValue();
+            double cpuPercent = cpuCounter.NextValue() / 100;
 
             // Memory usage
             double memoryUsedMB = usedMemory.NextValue() / 1024.0 / 1024.0;

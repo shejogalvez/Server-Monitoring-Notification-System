@@ -14,7 +14,7 @@ public class ServerMonitorWorker (
     {
         await monitor.StartMonitoringAsync(async stats =>
         {
-            logger.LogInformation($"[{stats.Timestamp}] CPU: {stats.CpuUsage:F2}% | Memory: {stats.MemoryUsage:F2} MB | Available Memory: {stats.AvailableMemory:F2} MB");
+            logger.LogInformation($"[{stats.Timestamp}] CPU: {stats.CpuUsage*100:F2}% | Memory: {stats.MemoryUsage:F2} MB | Available Memory: {stats.AvailableMemory:F2} MB");
             await producer.SendStatistics(stats);
         }, stoppingToken);
     }
