@@ -1,9 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text.Json;
-using System.Threading.Tasks;
-using AnomalyDetector.Db;
 using AnomalyDetector.Db.Models;
 using AnomalyDetector.Db.Repository;
 using AnomalyDetector.Queue;
@@ -12,10 +7,9 @@ using AnomalyDetector.Signal;
 namespace AnomalyDetector;
 
 public class AnomalyDetectorWorker(
-    ILogger<AnomalyDetectorWorker> logger,
     IReceiver receiver,
-    IRepositoryFactory repositoryFactory,
-    DetectorService anomalyDetectionService
+    DetectorService anomalyDetectionService,
+    IServiceProvider serviceProvider
     ) : BackgroundService
 {
 
@@ -23,16 +17,18 @@ public class AnomalyDetectorWorker(
     {
         receiver.OnMessageReceivedAction = async (ea) =>
         {
-            var repository = repositoryFactory.GetServerStatisticsRepository();
-
             var message = ea.Message;
             ServerStatistics stats = JsonSerializer.Deserialize<ServerStatistics>(message)!;
             var routingKey = ea.RoutingKey;
             stats.ServerIdentifier = routingKey.Split('.').Last();
 
-            logger.LogInformation(" [x] Received {routingKey}:{message}", routingKey, message);
-            await repository.AddAsync(stats);
             anomalyDetectionService.ProcessServerStatisticsData(stats);
+            
+            using (var scope = serviceProvider.CreateScope())
+            {
+                var repository = scope.ServiceProvider.GetRequiredService<ServerStatisticsRepository>();
+                await repository.AddAsync(stats);
+            } 
         };
         await receiver.Listen(stoppingToken);
     }
