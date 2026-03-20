@@ -1,5 +1,7 @@
 <Solution>
   <Project Path="AnomalyDetector/AnomalyDetector.csproj" />
   <Project Path="AnomalyDetector.Db/AnomalyDetector.Db.csproj" />
+  <Project Path="Client/Client.csproj" />
+  <Project Path="Common/Common.csproj" />
   <Project Path="Server/Server.csproj" />
 </Solution>

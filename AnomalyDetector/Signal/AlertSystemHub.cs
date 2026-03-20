@@ -1,4 +1,4 @@
-using AnomalyDetector.Db.Models;
+using Common.Model;
 using Microsoft.AspNetCore.SignalR;
 
 namespace AnomalyDetector.Signal;

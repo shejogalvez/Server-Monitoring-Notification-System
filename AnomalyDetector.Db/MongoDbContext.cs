@@ -1,21 +1,20 @@
 using Microsoft.EntityFrameworkCore;
-using AnomalyDetector.Db.Models;
 using MongoDB.EntityFrameworkCore.Extensions;
+using MongoDB.Bson;
+
+using Common.Model;
 
 namespace AnomalyDetector.Db;
 
 public class MongoDbContext : DbContext
 {
-    public MongoDbContext(): this(new DbContextOptions<MongoDbContext>())
-    {
-        Database.AutoTransactionBehavior = AutoTransactionBehavior.Never;
-    }
     public MongoDbContext(DbContextOptions<MongoDbContext> options) : base(options)
     {
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
+        base.OnConfiguring(optionsBuilder);
         string ConnectionString = Environment.GetEnvironmentVariable("ConnectionString")!;
         string DatabaseName = Environment.GetEnvironmentVariable("DatabaseName")!;
         optionsBuilder.UseMongoDB(
@@ -35,6 +34,10 @@ public class MongoDbContext : DbContext
 
         modelBuilder.Entity<ServerStatistics>()
             .Property(x => x.Id)
-            .ValueGeneratedOnAdd();
+            .ValueGeneratedOnAdd()
+            .HasBsonRepresentation(BsonType.ObjectId);
+        
+        modelBuilder.Entity<ServerStatistics>()
+            .HasKey(x => x.Id);
     }
 }

@@ -1,13 +1,8 @@
-using MongoDB.Bson;
-using MongoDB.Bson.Serialization.Attributes;
 
-namespace AnomalyDetector.Db.Models;
+namespace Common.Model;
 
-[BsonIgnoreExtraElements]
 public class ServerStatistics
 {
-    [BsonId]
-    [BsonRepresentation(BsonType.ObjectId)]
     public string? Id { get; set; }
 
     public string ServerIdentifier { get; set; } = string.Empty;

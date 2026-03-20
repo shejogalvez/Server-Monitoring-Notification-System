@@ -1,5 +1,5 @@
 using System.Text.Json;
-using AnomalyDetector.Db.Models;
+using Common.Model;
 using AnomalyDetector.Db.Repository;
 using AnomalyDetector.Queue;
 using AnomalyDetector.Signal;

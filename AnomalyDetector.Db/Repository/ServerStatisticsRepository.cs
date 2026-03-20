@@ -1,4 +1,4 @@
-using AnomalyDetector.Db.Models;
+using Common.Model;
 using Microsoft.EntityFrameworkCore;
 
 namespace AnomalyDetector.Db.Repository;
@@ -71,6 +71,20 @@ public class ServerStatisticsRepository
             return false;
 
         _context.ServerStatistics.Remove(statistics);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> DeleteByServerIdentifierAsync(string serverIdentifier)
+    {
+        var statistics = await GetByServerIdentifierAsync(serverIdentifier);
+        if (statistics.Count == 0)
+            return false;
+
+        foreach (var stat in statistics)
+        {
+            _context.ServerStatistics.Remove(stat);
+        }
         await _context.SaveChangesAsync();
         return true;
     }
