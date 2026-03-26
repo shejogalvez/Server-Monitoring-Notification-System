@@ -30,6 +30,7 @@ services:
       - monitoring-network
     environment:
       - SignalRConfig__SignalRUrl=/signalr-hub
+      - ConnectionString="mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongodb:27017"
     env_file: 
       - .env
 
