@@ -37,9 +37,9 @@ public class ServerMonitor(IConfiguration configuration) : IServerMonitor
             // Memory usage
             double memoryUsedMB = process.PrivateMemorySize64 / 1024.0 / 1024.0;
 
-            // get some value from GCMemoryInfo, it's definetly wrong
-            var gc = GC.GetGCMemoryInfo();
-            double availableMB = gc.TotalAvailableMemoryBytes / 1024.0 / 1024.0 - memoryUsedMB;
+            // Use specific OS command to obtain free memory
+            var memoryMetrics = MemoryMetricsClient.GetMetrics();
+            double availableMB = memoryMetrics.Free;
 
             var stats = new ServerStatistics
             {
